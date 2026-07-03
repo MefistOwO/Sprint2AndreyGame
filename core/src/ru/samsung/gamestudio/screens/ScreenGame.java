@@ -5,6 +5,8 @@ import static ru.samsung.gamestudio.MyGdxGame.SCR_WIDTH;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Screen;
+import com.badlogic.gdx.graphics.Color;
+import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.utils.ScreenUtils;
 
 import ru.samsung.gamestudio.characters.Bird;
@@ -23,6 +25,7 @@ public class ScreenGame implements Screen {
     Bird bird;
     PointCounter pointCounter;
     MovingBackground background;
+    BitmapFont livesFont; // Шрифт для отображения жизней
 
     int tubeCount = 3;
     Tube[] tubes;
@@ -35,10 +38,14 @@ public class ScreenGame implements Screen {
 
         initTubes();
         background = new MovingBackground("backgrounds/game_bg.png");
-        bird = new Bird(20, SCR_HEIGHT / 2, 10, 250, 200);
+        bird = new Bird(20, SCR_HEIGHT / 2, 5, 250, 200);
         pointCounter = new PointCounter(SCR_WIDTH - pointCounterMarginRight, SCR_HEIGHT - pointCounterMarginTop);
-    }
 
+        // Настраиваем шрифт для счетчика жизней в левом верхнем углу
+        livesFont = new BitmapFont();
+        livesFont.getData().scale(3f);
+        livesFont.setColor(Color.RED); // Сердечки/жизни будут красного цвета
+    }
 
     @Override
     public void show() {
@@ -62,22 +69,24 @@ public class ScreenGame implements Screen {
 
         background.move();
         bird.fly();
+
         if (!bird.isInField()) {
-            System.out.println("not in field");
             isGameOver = true;
         }
-        for (Tube tube : tubes) {
-            // Добавлено: перед каждым движением обновляем скорость трубы на основе текущих очков
-            tube.updateSpeed(gamePoints);
 
+        for (Tube tube : tubes) {
+            tube.updateSpeed(gamePoints);
             tube.move();
+
             if (tube.isHit(bird)) {
-                isGameOver = true;
-                System.out.println("hit");
+                // Вместо мгновенной смерти вызываем метод урона.
+                // Если жизни кончились (вернул true) — тогда GameOver
+                if (bird.takeDamage()) {
+                    isGameOver = true;
+                }
             } else if (tube.needAddPoint(bird)) {
                 gamePoints += 1;
                 tube.setPointReceived();
-                System.out.println(gamePoints);
             }
         }
 
@@ -91,34 +100,30 @@ public class ScreenGame implements Screen {
         for (Tube tube : tubes) tube.draw(myGdxGame.batch);
         pointCounter.draw(myGdxGame.batch, gamePoints);
 
+        // Выводим количество жизней в левом верхнем углу экрана
+        livesFont.draw(myGdxGame.batch, "Lives: " + bird.getLives(), 40, SCR_HEIGHT - 40);
+
         myGdxGame.batch.end();
     }
 
     @Override
-    public void resize(int width, int height) {
-
-    }
+    public void resize(int width, int height) {}
 
     @Override
-    public void pause() {
-
-    }
+    public void pause() {}
 
     @Override
-    public void resume() {
-
-    }
+    public void resume() {}
 
     @Override
-    public void hide() {
-
-    }
+    public void hide() {}
 
     @Override
     public void dispose() {
         bird.dispose();
         background.dispose();
         pointCounter.dispose();
+        livesFont.dispose(); // Очищаем память от шрифта жизней
         for (int i = 0; i < tubeCount; i++) {
             tubes[i].dispose();
         }
@@ -130,5 +135,4 @@ public class ScreenGame implements Screen {
             tubes[i] = new Tube(tubeCount, i);
         }
     }
-
 }

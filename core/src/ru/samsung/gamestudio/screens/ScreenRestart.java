@@ -20,7 +20,6 @@ public class ScreenRestart implements Screen {
     TextButton buttonRestart;
     TextButton buttonMenu;
 
-    // Заменяем сложный PointCounter на простой и послушный BitmapFont
     BitmapFont scoreFont;
 
     int gamePoints;
@@ -34,12 +33,11 @@ public class ScreenRestart implements Screen {
         prefs = Gdx.app.getPreferences("FlappySettings");
         highScore = prefs.getInteger("highScore", 0);
 
-        // Создаем и настраиваем крупный белый шрифт для вывода очков
         scoreFont = new BitmapFont();
-        scoreFont.getData().scale(4f); // Увеличиваем размер текста
+        scoreFont.getData().scale(4f);
         scoreFont.setColor(Color.WHITE);
 
-        // Кнопки остаются на своих местах
+        // Кнопки остаются на высоте 400
         buttonRestart = new TextButton(100, 400, "Restart");
         buttonMenu = new TextButton(720, 400, "Menu");
         background = new MovingBackground("backgrounds/restart_bg.png");
@@ -79,10 +77,10 @@ public class ScreenRestart implements Screen {
         buttonRestart.draw(myGdxGame.batch);
         buttonMenu.draw(myGdxGame.batch);
 
-        // Выводим текст в левой части экрана (x = 100), высоко над кнопкой Restart (y = 650 и y = 570)
-        // Теперь надписи "Score" и "Best" будут со 100% гарантией стоять там, где мы указали!
-        scoreFont.draw(myGdxGame.batch, "Score: " + gamePoints, 100, 650);
-        scoreFont.draw(myGdxGame.batch, "Best: " + highScore, 100, 570);
+        // Опустили текст ниже кнопок под координату y = 400
+        // Текст Score теперь на высоте 150, а Best — на высоте 80
+        scoreFont.draw(myGdxGame.batch, "Score: " + gamePoints, 100, 150);
+        scoreFont.draw(myGdxGame.batch, "Best: " + highScore, 100, 80);
 
         myGdxGame.batch.end();
     }
@@ -104,6 +102,6 @@ public class ScreenRestart implements Screen {
         background.dispose();
         buttonRestart.dispose();
         buttonMenu.dispose();
-        scoreFont.dispose(); // Очищаем память от шрифта
+        scoreFont.dispose();
     }
 }
